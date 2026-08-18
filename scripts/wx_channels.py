@@ -194,7 +194,7 @@ def _parse_share_url(share_url: str, cookie: str) -> Dict[str, Any]:
                              timeout=_TIMEOUT)
     except Exception as exc:
         raise WxChannelsError(f'请求元宝解析接口失败：{exc}') from exc
-    if resp.status_code != 200:
+    if not 200 <= resp.status_code < 300:
         raise WxChannelsError(
             f'元宝解析接口返回 HTTP {resp.status_code}，'
             f'Cookie 可能已失效，请重新登录 yuanbao.tencent.com')
@@ -235,7 +235,10 @@ def _get_feed_info(export_id: str, general_token: str) -> Dict[str, Any]:
                              timeout=_TIMEOUT)
     except Exception as exc:
         raise WxChannelsError(f'请求视频号 feed 接口失败：{exc}') from exc
-    if resp.status_code != 200:
+    # Accept any 2xx: the endpoint answers 201 with a perfectly good payload.
+    # The authoritative error signal is the body's errCode, checked by
+    # _check_feed_error below - same as upstream, which ignores the status line.
+    if not 200 <= resp.status_code < 300:
         raise WxChannelsError(f'视频号 feed 接口返回 HTTP {resp.status_code}')
     try:
         result = resp.json()
