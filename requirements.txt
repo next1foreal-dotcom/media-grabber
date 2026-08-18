@@ -1,0 +1,23 @@
+# Python 3.12 required — 3.13/3.14 are NOT compatible with f2 (Douyin).
+# Install:  uv venv --python 3.12 .venv && uv pip install -r requirements.txt
+
+# Core
+requests>=2.32.5
+browser-cookie3>=0.20.1
+
+# HTML parsing (article downloaders: WeChat MP, Zhihu)
+beautifulsoup4>=4.14.3
+lxml>=6.0.2
+
+# Video / image downloaders
+yt-dlp>=2026.2.4
+gallery-dl>=1.31.6
+f2>=0.0.1.7
+xhs>=0.2.13
+
+# Xiaohongshu request signing
+playwright>=1.58.0
+
+# Music
+spotdl>=4.4.3
+musicdl>=2.9.5

@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Virtualenv (users create their own — see README)
+.venv/
+venv/
+env/
+
+# Third-party binary — NOT redistributed, users download it themselves.
+# See README "Prerequisites". Shipping it would bloat the repo (~18MB) and
+# redistribute someone else's build.
+scripts/BBDown.exe
+scripts/*.exe
+
+# Downloaded media / scratch output — never commit user content
+*.mp4
+*.mp3
+*.flac
+*.m4a
+*.webm
+*.jpg
+*.jpeg
+*.png
+*.gif
+*_files/
+downloads/
+output/
+
+# Credentials — belt and braces. Real config goes in env vars, never files.
+.env
+.env.*
+*cookies*.txt
+*cookies*.json
+*.pem
+*.key
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
