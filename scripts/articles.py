@@ -692,7 +692,10 @@ ZHIHU_HEADERS = {
     'Sec-Fetch-Site': 'same-origin',
     'Sec-Fetch-User': '?1',
     'Upgrade-Insecure-Requests': '1',
-    'Referer': ZHIHU_REFERER,
+    # No Referer here on purpose. Zhihu's appview entry point returns 403 when a
+    # Referer is present and 200 when it is absent - bisected header-by-header
+    # against a live article with a logged-in cookie. ZHIHU_REFERER is still used
+    # for IMAGE requests (zhimg hotlink protection), just not for the page fetch.
 }
 
 
@@ -781,6 +784,16 @@ def _zhihu_author(record: dict) -> str:
     return ''
 
 
+
+def _clean_zhihu_title(title: str) -> str:
+    """Drop Zhihu's generic site title and trim its " - 知乎" suffix."""
+    text = (title or '').strip()
+    if not text:
+        return ''
+    if re.fullmatch(r'\s*知乎\s*(?:[-–—|]\s*知乎\s*)*', text):
+        return ''
+    return re.sub(r'\s*[-–—|]\s*知乎\s*$', '', text).strip()
+
 def _fetch_zhihu(url: str) -> Article:
     kind, entity_id, candidates = _zhihu_candidates(url)
     headers = dict(ZHIHU_HEADERS)
@@ -829,10 +842,14 @@ def _fetch_zhihu(url: str) -> Article:
             problems.append(f'{candidate} -> empty body')
             continue
 
-        title = (record.get('title') or '').strip()
+        title = _clean_zhihu_title((record.get('title') or '').strip())
         if not title and soup is not None:
-            title = _first_text(soup, ('h1.Post-Title', 'h1.QuestionHeader-title',
-                                       'meta[property="og:title"]', 'title'))
+            # Bare 'h1' matters: appview pages carry the real article title in a
+            # plain <h1>, while <title> is the generic "知乎 - 知乎" site title. Without
+            # it every article saved as the same filename and overwrote the last.
+            title = _clean_zhihu_title(_first_text(
+                soup, ('h1.Post-Title', 'h1.QuestionHeader-title', 'h1',
+                       'meta[property="og:title"]', 'title')))
         published = record.get('created') or record.get('created_time') or ''
         return Article(platform='zhihu',
                        title=title or f'Zhihu {kind} {entity_id}',
